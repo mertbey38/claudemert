@@ -1,0 +1,374 @@
+#!/bin/bash
+# Shannon CLI - AI Penetration Testing Framework
+# Modified: REPO= removed, domains.txt based multi-domain scanning
+
+set -e
+
+# Prevent MSYS from converting Unix paths (e.g. /repos/my-repo) to Windows paths
+case "$OSTYPE" in
+  msys*) export MSYS_NO_PATHCONV=1 ;;
+esac
+
+# Detect Podman vs Docker and set compose files accordingly
+COMPOSE_BASE="docker-compose.yml"
+if command -v podman &>/dev/null; then
+  COMPOSE_OVERRIDE=""
+else
+  COMPOSE_OVERRIDE="-f docker-compose.docker.yml"
+fi
+COMPOSE_FILE="$COMPOSE_BASE"
+
+# Load .env if present
+if [ -f .env ]; then
+  set -a
+  source .env
+  set +a
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DOMAINS_FILE="${SCRIPT_DIR}/domains.txt"
+
+show_help() {
+  cat << 'EOF'
+
+  ███████╗██╗  ██╗ █████╗ ███╗   ██╗███╗   ██╗ ██████╗ ███╗   ██╗
+  ██╔════╝██║  ██║██╔══██╗████╗  ██║████╗  ██║██╔═══██╗████╗  ██║
+  ███████╗███████║███████║██╔██╗ ██║██╔██╗ ██║██║   ██║██╔██╗ ██║
+  ╚════██║██╔══██║██╔══██║██║╚██╗██║██║╚██╗██║██║   ██║██║╚██╗██║
+  ███████║██║  ██║██║  ██║██║ ╚████║██║ ╚████║╚██████╔╝██║ ╚████║
+  ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═══╝
+
+           AI Penetration Testing Framework
+           (Enhanced Multi-Domain Scanner)
+
+Usage:
+  ./shannon scan                           Scan all domains from domains.txt
+  ./shannon start URL=<url>               Start a pentest for a single URL
+  ./shannon workspaces                    List all workspaces
+  ./shannon logs ID=<workflow-id>         Tail logs for a specific workflow
+  ./shannon stop                          Stop all containers
+  ./shannon help                          Show this help message
+
+Options for 'start' / 'scan':
+  CONFIG=<path>          Configuration file (YAML)
+  OUTPUT=<path>          Output directory for reports (default: ./audit-logs/)
+  WORKSPACE=<name>       Named workspace (auto-resumes if exists, creates if new)
+  PIPELINE_TESTING=true  Use minimal prompts for fast testing
+  ROUTER=true            Route requests through claude-code-router (multi-model support)
+
+Options for 'stop':
+  CLEAN=true             Remove all data including volumes
+
+Examples:
+  ./shannon scan
+  ./shannon start URL=https://example.com
+  ./shannon start URL=https://example.com CONFIG=./config.yaml
+  ./shannon start URL=https://example.com OUTPUT=./my-reports
+  ./shannon workspaces
+  ./shannon logs ID=example.com_shannon-1234567890
+  ./shannon stop CLEAN=true
+
+Domains file: Place one domain per line in domains.txt (same directory as this script)
+Monitor workflows at http://localhost:8233
+EOF
+}
+
+# Parse KEY=value arguments into variables
+parse_args() {
+  for arg in "$@"; do
+    case "$arg" in
+      URL=*) URL="${arg#URL=}" ;;
+      CONFIG=*) CONFIG="${arg#CONFIG=}" ;;
+      OUTPUT=*) OUTPUT="${arg#OUTPUT=}" ;;
+      ID=*) ID="${arg#ID=}" ;;
+      CLEAN=*) CLEAN="${arg#CLEAN=}" ;;
+      PIPELINE_TESTING=*) PIPELINE_TESTING="${arg#PIPELINE_TESTING=}" ;;
+      REBUILD=*) REBUILD="${arg#REBUILD=}" ;;
+      ROUTER=*) ROUTER="${arg#ROUTER=}" ;;
+      WORKSPACE=*) WORKSPACE="${arg#WORKSPACE=}" ;;
+    esac
+  done
+}
+
+# Check if Temporal is running and healthy
+is_temporal_ready() {
+  docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE exec -T temporal \
+    temporal operator cluster health --address localhost:7233 2>/dev/null | grep -q "SERVING"
+}
+
+# Ensure containers are running with correct mounts
+ensure_containers() {
+  if [ -n "$OUTPUT_DIR" ]; then
+    echo "Ensuring worker has correct output mount..."
+    docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE up -d worker 2>/dev/null || true
+  fi
+
+  if is_temporal_ready; then
+    return 0
+  fi
+
+  echo "Starting Shannon containers..."
+  if [ "$REBUILD" = "true" ]; then
+    echo "Rebuilding with --no-cache..."
+    docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE build --no-cache worker
+  fi
+  docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE up -d --build
+
+  echo "Waiting for Temporal to be ready..."
+  for i in $(seq 1 30); do
+    if is_temporal_ready; then
+      echo "Temporal is ready!"
+      return 0
+    fi
+    if [ "$i" -eq 30 ]; then
+      echo "Timeout waiting for Temporal"
+      exit 1
+    fi
+    sleep 2
+  done
+}
+
+setup_router() {
+  if [ "$ROUTER" = "true" ]; then
+    if docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE --profile router ps router 2>/dev/null | grep -q "running"; then
+      echo "Router already running, skipping startup..."
+    else
+      echo "Starting claude-code-router..."
+      if [ -z "$OPENAI_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+        echo "WARNING: No provider API key set (OPENAI_API_KEY or OPENROUTER_API_KEY). Router may not work."
+      fi
+      docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE --profile router up -d router
+      echo "Waiting for router to start..."
+      sleep 5
+    fi
+    export ANTHROPIC_BASE_URL="http://router:3456"
+    export ANTHROPIC_AUTH_TOKEN="shannon-router-key"
+  fi
+}
+
+# Start a single domain scan
+run_single_target() {
+  local TARGET_URL="$1"
+
+  # Check for API key
+  if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+    if [ "$ROUTER" = "true" ] && { [ -n "$OPENAI_API_KEY" ] || [ -n "$OPENROUTER_API_KEY" ]; }; then
+      export ANTHROPIC_API_KEY="router-mode"
+    else
+      echo "ERROR: Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in .env"
+      echo "       (or use ROUTER=true with OPENAI_API_KEY or OPENROUTER_API_KEY)"
+      exit 1
+    fi
+  fi
+
+  # Handle custom OUTPUT directory
+  if [ -n "$OUTPUT" ]; then
+    mkdir -p "$OUTPUT"
+    chmod 777 "$OUTPUT"
+    export OUTPUT_DIR="$OUTPUT"
+  fi
+
+  # Setup router if needed
+  setup_router
+
+  # Ensure audit-logs directory exists
+  mkdir -p ./audit-logs
+  chmod 777 ./audit-logs
+
+  # Create a temporary workspace directory for this target (replaces REPO)
+  local SANITIZED_HOST
+  SANITIZED_HOST=$(echo "$TARGET_URL" | sed 's|https\?://||' | sed 's|[/:?#]|_|g' | cut -c1-64)
+  local WORKSPACE_DIR="./repos/${SANITIZED_HOST}"
+  mkdir -p "${WORKSPACE_DIR}/deliverables"
+  chmod -R 777 "${WORKSPACE_DIR}"
+
+  # Initialize a git repo in the workspace if not present
+  if [ ! -d "${WORKSPACE_DIR}/.git" ]; then
+    (cd "${WORKSPACE_DIR}" && git init -q && git commit --allow-empty -m "init workspace for ${TARGET_URL}" -q)
+  fi
+
+  CONTAINER_REPO="/repos/${SANITIZED_HOST}"
+
+  # Ensure containers are running
+  ensure_containers
+
+  # Build optional args
+  ARGS=""
+  [ -n "$CONFIG" ] && ARGS="$ARGS --config $CONFIG"
+
+  if [ -n "$OUTPUT" ]; then
+    ARGS="$ARGS --output /app/output --display-output $OUTPUT"
+  fi
+
+  [ "$PIPELINE_TESTING" = "true" ] && ARGS="$ARGS --pipeline-testing"
+  [ -n "$WORKSPACE" ] && ARGS="$ARGS --workspace $WORKSPACE"
+
+  echo ""
+  echo "=========================================="
+  echo "  Scanning: ${TARGET_URL}"
+  echo "  Workspace: ${CONTAINER_REPO}"
+  echo "=========================================="
+  echo ""
+
+  # Run the client to submit workflow
+  docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE exec -T worker \
+    node dist/temporal/client.js "$TARGET_URL" "$CONTAINER_REPO" $ARGS
+}
+
+cmd_start() {
+  parse_args "$@"
+
+  if [ -z "$URL" ]; then
+    echo "ERROR: URL is required"
+    echo "Usage: ./shannon start URL=<url>"
+    exit 1
+  fi
+
+  run_single_target "$URL"
+}
+
+cmd_scan() {
+  parse_args "$@"
+
+  if [ ! -f "$DOMAINS_FILE" ]; then
+    echo "ERROR: domains.txt not found at ${DOMAINS_FILE}"
+    echo ""
+    echo "Create a domains.txt file with one domain per line:"
+    echo "  https://example.com"
+    echo "  https://target2.com"
+    echo "  target3.com"
+    exit 1
+  fi
+
+  DOMAIN_COUNT=0
+  TOTAL_DOMAINS=$(grep -v '^\s*$' "$DOMAINS_FILE" | grep -v '^\s*#' | wc -l)
+
+  echo ""
+  echo "=========================================="
+  echo "  Shannon Multi-Domain Scanner"
+  echo "  Total domains: ${TOTAL_DOMAINS}"
+  echo "=========================================="
+  echo ""
+
+  while IFS= read -r domain || [ -n "$domain" ]; do
+    # Skip empty lines and comments
+    domain=$(echo "$domain" | xargs)
+    [ -z "$domain" ] && continue
+    [[ "$domain" == \#* ]] && continue
+
+    DOMAIN_COUNT=$((DOMAIN_COUNT + 1))
+
+    # Add https:// if no protocol specified
+    if [[ ! "$domain" =~ ^https?:// ]]; then
+      domain="https://${domain}"
+    fi
+
+    echo ""
+    echo "[${DOMAIN_COUNT}/${TOTAL_DOMAINS}] Processing: ${domain}"
+    echo "-------------------------------------------"
+
+    run_single_target "$domain" || {
+      echo "WARNING: Failed to start scan for ${domain}, continuing with next domain..."
+      continue
+    }
+
+  done < "$DOMAINS_FILE"
+
+  echo ""
+  echo "=========================================="
+  echo "  All ${DOMAIN_COUNT} domain scans submitted!"
+  echo "  Monitor at: http://localhost:8233"
+  echo "=========================================="
+}
+
+cmd_logs() {
+  parse_args "$@"
+
+  if [ -z "$ID" ]; then
+    echo "ERROR: ID is required"
+    echo "Usage: ./shannon logs ID=<workflow-id>"
+    exit 1
+  fi
+
+  WORKFLOW_LOG=""
+
+  if [ -f "./audit-logs/${ID}/workflow.log" ]; then
+    WORKFLOW_LOG="./audit-logs/${ID}/workflow.log"
+  else
+    WORKSPACE_ID="${ID%%_resume_*}"
+    if [ "$WORKSPACE_ID" != "$ID" ] && [ -f "./audit-logs/${WORKSPACE_ID}/workflow.log" ]; then
+      WORKFLOW_LOG="./audit-logs/${WORKSPACE_ID}/workflow.log"
+    fi
+
+    if [ -z "$WORKFLOW_LOG" ]; then
+      WORKSPACE_ID="${ID%%_shannon-*}"
+      if [ "$WORKSPACE_ID" != "$ID" ] && [ -f "./audit-logs/${WORKSPACE_ID}/workflow.log" ]; then
+        WORKFLOW_LOG="./audit-logs/${WORKSPACE_ID}/workflow.log"
+      fi
+    fi
+
+    if [ -z "$WORKFLOW_LOG" ]; then
+      FOUND=$(find . -maxdepth 3 -path "*/${ID}/workflow.log" -type f 2>/dev/null | head -1)
+      if [ -n "$FOUND" ]; then
+        WORKFLOW_LOG="$FOUND"
+      fi
+    fi
+  fi
+
+  if [ -n "$WORKFLOW_LOG" ]; then
+    echo "Tailing workflow log: $WORKFLOW_LOG"
+    tail -f "$WORKFLOW_LOG"
+  else
+    echo "ERROR: Workflow log not found for ID: $ID"
+    echo ""
+    echo "Possible causes:"
+    echo "  - Workflow hasn't started yet"
+    echo "  - Workflow ID is incorrect"
+    echo ""
+    echo "Check the Temporal Web UI at http://localhost:8233 for workflow details"
+    exit 1
+  fi
+}
+
+cmd_workspaces() {
+  ensure_containers
+  docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE exec -T worker \
+    node dist/temporal/workspaces.js
+}
+
+cmd_stop() {
+  parse_args "$@"
+
+  if [ "$CLEAN" = "true" ]; then
+    docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE --profile router down -v
+  else
+    docker compose -f "$COMPOSE_FILE" $COMPOSE_OVERRIDE --profile router down
+  fi
+}
+
+# Main command dispatch
+case "${1:-help}" in
+  start)
+    shift
+    cmd_start "$@"
+    ;;
+  scan)
+    shift
+    cmd_scan "$@"
+    ;;
+  logs)
+    shift
+    cmd_logs "$@"
+    ;;
+  workspaces)
+    shift
+    cmd_workspaces
+    ;;
+  stop)
+    shift
+    cmd_stop "$@"
+    ;;
+  help|--help|-h|*)
+    show_help
+    ;;
+esac

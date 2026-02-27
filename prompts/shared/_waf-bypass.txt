@@ -1,0 +1,74 @@
+## WAF/CDN Bypass Techniques (MANDATORY)
+
+**CRITICAL: Apply these techniques when encountering WAF/CDN protection (Akamai, Cloudflare, AWS WAF, Imperva, etc.)**
+
+### Detection Phase:
+1. Check response headers for WAF signatures:
+   - `Server: cloudflare`, `cf-ray`, `cf-cache-status` (Cloudflare)
+   - `X-Akamai-*`, `Akamai-GRN` (Akamai)
+   - `X-Sucuri-*` (Sucuri)
+   - `X-CDN: Imperva` (Imperva/Incapsula)
+   - `X-Amz-Cf-Id` (AWS CloudFront)
+   - `X-Azure-Ref` (Azure Front Door)
+2. Test with known trigger payloads and observe block pages
+
+### Request Evasion Techniques:
+
+#### Header Manipulation:
+- Rotate User-Agent strings (use legitimate browser UAs)
+- Add realistic `Accept`, `Accept-Language`, `Accept-Encoding` headers
+- Include `Referer` header matching the target domain
+- Use `X-Forwarded-For`, `X-Real-IP`, `X-Originating-IP` with varied IPs
+- Set `X-Requested-With: XMLHttpRequest` for AJAX-like requests
+
+#### Rate Limiting Evasion:
+- Add random delays between requests (2-5 seconds)
+- Vary request patterns (don't follow predictable sequences)
+- Use `Connection: keep-alive` to maintain sessions
+- Randomize query parameter order
+
+#### Payload Encoding Bypass:
+- **Double URL encoding**: `%253C` instead of `%3C` for `<`
+- **Unicode encoding**: `\u003c` for `<`, `\u003e` for `>`
+- **HTML entity encoding**: `&#60;`, `&#x3c;` for `<`
+- **Mixed case**: `<ScRiPt>`, `<IMG SRC=x>`
+- **Null bytes**: `%00` inserted in payloads
+- **Chunked transfer encoding**: Split payloads across chunks
+- **JSON encoding**: Use JSON in POST body instead of URL params
+- **Multipart form data**: Encode payloads in multipart boundaries
+
+#### Cloudflare-Specific Bypasses:
+- Access origin IP directly (check DNS history, SPF records, subdomains)
+- Use HTTP/1.0 instead of HTTP/1.1
+- Add `Cache-Control: no-cache` to avoid cached WAF responses
+- Test with different HTTP methods (PUT, PATCH instead of POST)
+- Use chunked Transfer-Encoding
+
+#### Akamai-Specific Bypasses:
+- Vary `Pragma` and `Cache-Control` headers
+- Use legitimate bot User-Agents for initial reconnaissance
+- Test edge cases in parameter parsing (duplicate params, array notation)
+- Exploit differences between Akamai's parser and the backend parser
+
+#### General Techniques:
+- **Path normalization**: Use `//`, `/.//`, `/path/../target/`
+- **HTTP method override**: `X-HTTP-Method-Override: PUT`
+- **Content-Type confusion**: Send JSON body with `application/x-www-form-urlencoded` content type
+- **HTTP Parameter Pollution (HPP)**: `?id=1&id=2` - WAF checks first, backend uses second
+- **Wildcard variations**: `*` in Host header
+- **IP rotation**: Use different source IPs per request batch
+
+### Browser-Based Testing (Preferred for WAF Bypass):
+When WAF blocks raw HTTP requests, use Playwright/browser-based testing:
+- Navigate to pages naturally (builds legitimate cookie/session state)
+- Execute JavaScript in browser context (bypasses network-level WAF)
+- Use `page.evaluate()` for in-browser payload testing
+- Monitor console errors and network responses for WAF indicators
+- Use browser's built-in fetch API (inherits all cookies/headers automatically)
+
+### IMPORTANT: If requests are blocked:
+1. First try adding legitimate browser headers
+2. Then try accessing via browser automation (Playwright)
+3. Then try payload encoding variations
+4. Then try alternative HTTP methods
+5. Document any WAF rules you discover for later exploitation phase

@@ -1,0 +1,54 @@
+## JavaScript Analysis Protocol (MANDATORY)
+
+**CRITICAL: You MUST discover and analyze ALL JavaScript files loaded by the application.**
+
+### JavaScript Discovery Steps:
+1. **HTML Source Analysis**: Parse all HTML pages to find `<script src="...">` tags
+2. **Network Monitoring**: Monitor all network requests for `.js` file loads during page navigation
+3. **Dynamic Discovery**: Check for dynamically loaded scripts via `document.createElement('script')` patterns
+4. **Source Map Detection**: Look for `//# sourceMappingURL=` comments in JS files to find `.map` files
+5. **Webpack/Bundle Analysis**: Identify webpack chunk patterns like `app.{hash}.js`, `vendor.{hash}.js`, `chunk-{name}.{hash}.js`
+6. **Common JS Paths**: Check standard locations:
+   - `/static/js/`, `/assets/js/`, `/dist/`, `/build/`, `/bundle/`
+   - `/_next/static/chunks/` (Next.js)
+   - `/static/js/main.*.js`, `/static/js/runtime-main.*.js` (React CRA)
+   - `/assets/index-*.js` (Vite)
+
+### JavaScript File Analysis Requirements:
+For EVERY `.js` file discovered, you MUST:
+1. **Fetch the full content** using browser or HTTP requests
+2. **Beautify/Unpack** if the code is minified or packed:
+   - Detect webpack bundles by `webpackJsonp`, `__webpack_require__`, or `(self.webpackChunk` patterns
+   - Detect packed JS by `eval(function(p,a,c,k,e,d)` or similar patterns
+   - Use browser devtools or manual analysis to read through minified code
+3. **Extract Security-Relevant Information**:
+   - API endpoints and base URLs
+   - Authentication tokens, API keys, secrets
+   - Hidden admin routes or debug endpoints
+   - WebSocket connection URLs
+   - OAuth client IDs and redirect URIs
+   - Internal service URLs
+   - Hardcoded credentials or tokens
+   - JWT handling and token storage logic
+   - CORS configuration
+   - Content Security Policy bypass opportunities
+
+### Webpack/Packed JS Unpacking Strategy:
+- **Webpack Bundles**: Look for module ID mappings. Each module is a function with `module, exports, __webpack_require__` params
+- **UglifyJS/Terser**: Focus on string literals, object property names, and function call patterns
+- **Obfuscated JS**: Look for `atob()`, `String.fromCharCode()`, `unescape()`, hex/unicode escape sequences
+- **Source Maps**: If `.map` files are found, use them to reconstruct original source code
+- **AST Pattern Matching**: Even in minified code, look for patterns like:
+  - `fetch("` or `axios.get("` for API calls
+  - `localStorage.setItem("` for token storage
+  - `document.cookie` for cookie manipulation
+  - `window.location` for redirect logic
+  - `XMLHttpRequest` for AJAX calls
+  - `eval(` for dynamic code execution
+  - `innerHTML` or `dangerouslySetInnerHTML` for XSS sinks
+
+### IMPORTANT: Do NOT skip any JavaScript file. Every .js file is a potential source of:
+- Hidden API endpoints not documented in HTML
+- Client-side security logic that can be bypassed
+- Hardcoded secrets and tokens
+- Business logic vulnerabilities

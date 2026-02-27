@@ -1,0 +1,9 @@
+# Shannon Multi-Domain Scanner - Domain List
+# Add one domain per line. Lines starting with # are comments.
+# Protocol is optional (https:// will be added automatically)
+#
+# Examples:
+# https://example.com
+# target.com
+# https://api.target.com
+

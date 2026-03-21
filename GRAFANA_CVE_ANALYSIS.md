@@ -6,7 +6,59 @@
 
 ---
 
-## CVEs That ACTIVELY Affect Grafana v12.1.0
+## CVEs That ACTIVELY Affect Grafana v12.1.0 (6 Total)
+
+> **UPDATE:** Agent deep analysis identified 2 additional CVEs not in initial report:
+> CVE-2026-21721 (CVSS 8.1 HIGH) and CVE-2025-6023 bypass affecting 12.1.0-12.1.1
+
+### CVE-2026-21721 — Cross-Dashboard Privilege Escalation (NEW!)
+| Field | Value |
+|-------|-------|
+| **Severity** | **HIGH — CVSS 8.1** |
+| **Type** | Incorrect Authorization — Permission Management Scope Bypass |
+| **Affected** | 12.1.0 — 12.1.4 |
+| **Fixed In** | 12.1.5+security-01 |
+| **Auth Required** | Yes (any user with dashboard admin/permission rights) |
+
+**Description:** An authenticated user who has permission management rights on **any single dashboard** can edit permissions of **ANY other dashboard** in the organization. This completely breaks dashboard-level access control.
+
+**Attack Scenario:**
+1. Attacker has admin permissions on Dashboard A (their own)
+2. Attacker sends API request to modify permissions of Dashboard B (restricted)
+3. Authorization check only verifies the user has permission management rights *somewhere*, not on the *specific* dashboard
+4. Attacker grants themselves admin access to Dashboard B
+
+**PoC:**
+```bash
+# User has admin on dashboard-uid-A, targets dashboard-uid-B
+curl -X POST "https://grafana.example.com/api/dashboards/uid/SENSITIVE-DASHBOARD-UID/permissions" \
+  -H "Authorization: Bearer <user-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [
+      {"userId": <attacker-id>, "permission": 4}
+    ]
+  }'
+```
+
+**Impact:** Complete dashboard access control bypass. Any user with admin rights on even one dashboard can escalate to admin on ALL dashboards.
+
+---
+
+### CVE-2025-6023 — XSS via Open Redirect (Bypass affects 12.1.0!)
+| Field | Value |
+|-------|-------|
+| **Severity** | **HIGH — CVSS 7.6** |
+| **Type** | Cross-Site Scripting + Open Redirect |
+| **Affected** | 12.1.0 — 12.1.1 (bypass of original fix) |
+| **Fixed In** | 12.1.2 |
+| **Auth Required** | NO (if anonymous access enabled) |
+
+**Description:** Original fix was in 12.0.2+security-01, but a **bypass was discovered** affecting 12.1.0-12.1.1. Double-encoded path traversal in redirect endpoint forces victim's browser to external URL. Crafted plugin manifest injects arbitrary JavaScript in Grafana origin context. If Image Renderer plugin is installed, can escalate to full read SSRF.
+
+**Impact:** Session hijacking, account takeover, SSRF chain. Grafana Cloud was also affected because their CSP lacked `connect-src`.
+
+---
 
 ### CVE-2026-21720 — Unauthenticated DoS via Avatar Cache
 | Field | Value |
@@ -128,6 +180,8 @@ Bu CVE'ler v12.0.x ve öncesinde düzeltilmiş, v12.1.0 etkilenmez:
 
 | CVE | CVSS | Auth? | Exploitable? | Impact |
 |-----|------|-------|-------------|--------|
+| CVE-2026-21721 | **8.1** | Dashboard admin | **YES** | Full dashboard permission takeover |
+| CVE-2025-6023 | **7.6** | **NO** (anon) | **YES** (bypass in 12.1.0) | XSS + Account takeover + SSRF chain |
 | CVE-2026-21720 | 7.5 | **NO** | **YES — CONFIRMED** | Complete service denial |
 | CVE-2025-41117 | 6.8 | Viewer | Conditional (Jaeger HTTP) | Account takeover via XSS |
 | CVE-2026-21722 | 5.3 | **NO** | **YES — publicDashboards enabled** | Historical data exposure |
@@ -137,15 +191,15 @@ Bu CVE'ler v12.0.x ve öncesinde düzeltilmiş, v12.1.0 etkilenmez:
 
 ## Combined Vulnerability Count
 
-### Known CVEs (v12.1.0 specific): 4
+### Known CVEs (v12.1.0 specific): 6
 ### Source Code Analysis Findings: 17
 
-**Total Unique Vulnerabilities: 21**
+**Total Unique Vulnerabilities: 23**
 
 | Category | Count |
 |----------|-------|
 | CRITICAL | 3 (SSRF x2, Metrics Disclosure) |
-| HIGH | 7 (DoS CVE, Open Redirect, Snapshot, Auth Bypass, Credential Leak, Invite, Render) |
+| HIGH | 9 (Privilege Escalation CVE, XSS Bypass CVE, DoS CVE, Open Redirect, Snapshot, Auth Bypass, Credential Leak, Invite, Render) |
 | MEDIUM | 7 (XSS CVE, Annotation Timerange CVE, Stored XSS, SQL Injection, Timing, Rate Limit, Session Fixation) |
 | LOW | 4 (TOCTOU CVE, CSP, Fingerprinting, Outdated) |
 
@@ -180,6 +234,22 @@ Mitigates CVE-2026-21722:
 [feature_toggles]
 publicDashboards = false
 ```
+
+---
+
+## Related Plugin Vulnerability
+
+### CVE-2025-11539 — Grafana Image Renderer RCE (CRITICAL — CVSS 9.9)
+| Field | Value |
+|-------|-------|
+| **Severity** | CRITICAL — CVSS 9.9 |
+| **Type** | Arbitrary Code Execution via File Write |
+| **Affected** | grafana-image-renderer 1.0.0 — 4.0.16 |
+| **Fixed In** | grafana-image-renderer 4.0.17 |
+
+**Description:** The `/render/csv` endpoint lacks `filePath` validation. An attacker can write a malicious `.so` file that gets loaded by Chromium, achieving RCE. Requires knowing the auth token (default: `authToken`) and network access to the renderer service.
+
+**Impact:** If Image Renderer plugin is installed on the target, this is a **Remote Code Execution** vulnerability. Should be checked immediately.
 
 ---
 

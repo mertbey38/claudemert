@@ -1,0 +1,136 @@
+{"query":"{ GlideRecord_Query { sys_user { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { incident { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { change_request { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { problem { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { kb_knowledge { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sc_cat_item { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sc_req_item { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_properties { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_script { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_script_include { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_user_group { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_user_has_role { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_user_role { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { core_company { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmn_department { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmn_location { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { alm_asset { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_attachment { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_email { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { syslog { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { oauth_entity { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_certificate { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_rest_message { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { ecc_queue { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_trigger { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { wf_workflow { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_update_set { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_store_app { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { task { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sc_task { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { customer_contact { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { customer_account { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_server { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_computer { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_vm { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_app_server { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_database { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_service { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_ip_address { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_security_acl { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { catalog_ui_policy { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_choice { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_glide_object { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_number { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_scope { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_metadata { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_db_object { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_dictionary { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { sys_audit { _rowCount __typename } } }"}
+{"query":"{ GlideRecord_Query { a:sys_user{_rowCount} b:incident{_rowCount} c:change_request{_rowCount} d:problem{_rowCount} e:kb_knowledge{_rowCount} f:sc_cat_item{_rowCount} g:cmdb_ci{_rowCount} h:sys_properties{_rowCount} i:sys_user_group{_rowCount} j:core_company{_rowCount} k:cmn_location{_rowCount} l:alm_asset{_rowCount} m:sys_attachment{_rowCount} n:task{_rowCount} o:syslog{_rowCount} } }"}
+[{"query":"{ GlideRecord_Query { sys_user { _rowCount } } }"},{"query":"{ GlideRecord_Query { incident { _rowCount } } }"},{"query":"{ GlideRecord_Query { sys_properties { _rowCount } } }"}]
+[{"query":"{ GlideRecord_Query { sys_user { _rowCount } } }"},{"query":"{ GlideRecord_Query { incident { _rowCount } } }"},{"query":"{ GlideRecord_Query { change_request { _rowCount } } }"},{"query":"{ GlideRecord_Query { cmdb_ci { _rowCount } } }"},{"query":"{ GlideRecord_Query { sys_script { _rowCount } } }"}]
+{"query":"{ GlideRecord_Query { sys_user { _rowCount _results { sys_id{value} user_name{value} email{value} first_name{value} last_name{value} active{value} title{value} phone{value} department{value displayValue} company{value displayValue} roles{value} locked_out{value} failed_attempts{value} last_login{value} vip{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _rowCount _results { sys_id{value} user_name{value} email{value} name{value} mobile_phone{value} home_phone{value} manager{value displayValue} location{value displayValue} cost_center{value displayValue} building{value} city{value} state{value} country{value} zip{value} employee_number{value} gender{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _rowCount _results { sys_id{value} user_name{value} user_password{value} password{value} password_needs_reset{value} hashed_user_id{value} ldap_server{value displayValue} last_password_reset{value} accumulated_roles{value} internal_integration_user{value} web_service_access_only{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _rowCount _results { sys_id{value} user_name{value} date_format{value} time_format{value} time_zone{value} calendar_integration{value} notification{value} source{value} sys_created_on{value} sys_updated_on{value} sys_created_by{value} sys_updated_by{value} login_count{value} last_login_time{value} edu_status{value} schedule{value displayValue} default_perspective{value displayValue} sys_domain{value} sys_class_name{value} sys_mod_count{value} } } } }"}
+{"query":"{ GlideRecord_Query { incident { _rowCount _results { sys_id{value} number{value} short_description{value} description{value} priority{value} state{value} assignment_group{value displayValue} assigned_to{value displayValue} caller_id{value displayValue} opened_at{value} category{value} urgency{value} impact{value} } } } }"}
+{"query":"{ GlideRecord_Query { incident { _rowCount _results { sys_id{value} number{value} opened_by{value displayValue} resolved_by{value displayValue} resolved_at{value} closed_by{value displayValue} closed_at{value} close_notes{value} work_notes{value} comments{value} cmdb_ci{value displayValue} business_service{value displayValue} location{value displayValue} company{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { incident { _rowCount _results { sys_id{value} number{value} contact_type{value} escalation{value} severity{value} sys_created_on{value} sys_updated_on{value} knowledge{value} caused_by{value displayValue} problem_id{value displayValue} rfc{value displayValue} parent{value displayValue} incident_state{value} notify{value} upon_reject{value} upon_approval{value} expected_start{value} work_start{value} work_end{value} } } } }"}
+{"query":"{ GlideRecord_Query { change_request { _rowCount _results { sys_id{value} number{value} short_description{value} description{value} state{value} type{value} priority{value} risk{value} impact{value} assignment_group{value displayValue} assigned_to{value displayValue} requested_by{value displayValue} opened_at{value} closed_at{value} } } } }"}
+{"query":"{ GlideRecord_Query { kb_knowledge { _rowCount _results { sys_id{value} number{value} short_description{value} text{value} topic{value displayValue} category{value displayValue} author{value displayValue} published{value} workflow_state{value} sys_created_on{value} } } } }"}
+{"query":"{ GlideRecord_Query { sc_cat_item { _rowCount _results { sys_id{value} name{value} short_description{value} description{value} category{value displayValue} price{value} active{value} order{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_server { _rowCount _results { sys_id{value} name{value} ip_address{value} dns_domain{value} os{value} os_version{value} cpu_count{value} ram{value} classification{value} environment{value} operational_status{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_computer { _rowCount _results { sys_id{value} name{value} ip_address{value} os{value} os_version{value} serial_number{value} model_id{value displayValue} manufacturer{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_ip_address { _rowCount _results { sys_id{value} ip_address{value} name{value} nic{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_database { _rowCount _results { sys_id{value} name{value} type{value} version{value} port{value} ip_address{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_service { _rowCount _results { sys_id{value} name{value} service_classification{value} operational_status{value} busines_criticality{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmdb_ci_app_server { _rowCount _results { sys_id{value} name{value} ip_address{value} running_process{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_properties { _rowCount _results { sys_id{value} name{value} value{value} description{value} type{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_script { _rowCount _results { sys_id{value} name{value} collection{value} active{value} script{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_script_include { _rowCount _results { sys_id{value} name{value} api_name{value} active{value} script{value} access{value} } } } }"}
+{"query":"{ GlideRecord_Query { oauth_entity { _rowCount _results { sys_id{value} name{value} type{value} client_id{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_certificate { _rowCount _results { sys_id{value} name{value} type{value} format{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_rest_message { _rowCount _results { sys_id{value} name{value} rest_endpoint{value} authentication_type{value} } } } }"}
+{"query":"{ GlideRecord_Query { ecc_queue { _rowCount _results { sys_id{value} agent{value} topic{value} name{value} source{value} state{value} payload{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_trigger { _rowCount _results { sys_id{value} name{value} trigger_type{value} script{value} next_action{value} state{value} } } } }"}
+{"query":"{ GlideRecord_Query { wf_workflow { _rowCount _results { sys_id{value} name{value} table{value} description{value} active{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_update_set { _rowCount _results { sys_id{value} name{value} state{value} description{value} application{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sys_store_app { _rowCount _results { sys_id{value} title{value} version{value} vendor{value} scope{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_security_acl { _rowCount _results { sys_id{value} name{value} type{value} operation{value} active{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user_has_role { _rowCount _results { user{value displayValue} role{value displayValue} state{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user_role { _rowCount _results { sys_id{value} name{value} description{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_user_group { _rowCount _results { sys_id{value} name{value} description{value} manager{value displayValue} email{value} type{value} } } } }"}
+{"query":"{ GlideRecord_Query { core_company { _rowCount _results { sys_id{value} name{value} street{value} city{value} state{value} country{value} phone{value} website{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmn_department { _rowCount _results { sys_id{value} name{value} dept_head{value displayValue} company{value displayValue} description{value} } } } }"}
+{"query":"{ GlideRecord_Query { cmn_location { _rowCount _results { sys_id{value} name{value} street{value} city{value} state{value} country{value} phone{value} latitude{value} longitude{value} } } } }"}
+{"query":"{ GlideRecord_Query { alm_asset { _rowCount _results { sys_id{value} display_name{value} asset_tag{value} serial_number{value} model{value displayValue} model_category{value displayValue} assigned_to{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sys_attachment { _rowCount _results { sys_id{value} file_name{value} content_type{value} size_bytes{value} table_name{value} table_sys_id{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_email { _rowCount _results { sys_id{value} subject{value} recipients{value} type{value} state{value} } } } }"}
+{"query":"{ GlideRecord_Query { syslog { _rowCount _results { sys_id{value} message{value} level{value} source{value} sys_created_on{value} } } } }"}
+{"query":"{ GlideRecord_Query { sys_audit { _rowCount _results { sys_id{value} tablename{value} documentkey{value} fieldname{value} oldvalue{value} newvalue{value} } } } }"}
+{"query":"{ GlideRecord_Query { customer_contact { _rowCount _results { sys_id{value} name{value} email{value} phone{value} account{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { customer_account { _rowCount _results { sys_id{value} name{value} number{value} street{value} city{value} state{value} country{value} phone{value} } } } }"}
+{"query":"{ GlideRecord_Query { task { _rowCount _results { sys_id{value} number{value} short_description{value} state{value} assigned_to{value displayValue} assignment_group{value displayValue} priority{value} } } } }"}
+{"query":"{ GlideRecord_Query { sc_task { _rowCount _results { sys_id{value} number{value} short_description{value} state{value} request_item{value displayValue} assigned_to{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sc_req_item { _rowCount _results { sys_id{value} number{value} short_description{value} state{value} cat_item{value displayValue} requested_for{value displayValue} price{value} } } } }"}
+{"query":"{ GlideRecord_Query { problem { _rowCount _results { sys_id{value} number{value} short_description{value} state{value} priority{value} assigned_to{value displayValue} assignment_group{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sys_db_object { _rowCount _results { sys_id{value} name{value} label{value} super_class{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sys_dictionary { _rowCount _results { sys_id{value} name{value} element{value} column_label{value} internal_type{value displayValue} } } } }"}
+{"query":"{ GlideRecord_Query { sys_choice { _rowCount _results { sys_id{value} name{value} element{value} label{value} value{value} } } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { __typename } } }"}
+{"query":"mutation { GlideRecord_Mutation { incident { __typename } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_properties { __typename } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_script { __typename } } }"}
+{"query":"mutation { GlideRecord_Mutation { ecc_queue { __typename } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { insert } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { update } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { delete } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { save } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { create } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { remove } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_user { deleteMultiple } } }"}
+{"query":"mutation { GlideRecord_Mutation { incident { insert } } }"}
+{"query":"mutation { GlideRecord_Mutation { incident { update } } }"}
+{"query":"mutation { GlideRecord_Mutation { incident { delete } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_properties { insert } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_properties { update } } }"}
+{"query":"mutation { GlideRecord_Mutation { sys_script { insert } } }"}
+{"query":"mutation { GlideRecord_Mutation { ecc_queue { insert } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { __typename } } } }"}
+{"query":"{ GlideRecord_Query { __typename } }"}
+{"query":"{ __typename }"}
+{"query":"{ GlideRecord_Query { sys_user { _rowCount __typename } } }","operationName":null,"variables":{}}
+{"query":"{ GlideRecord_Query { sys_user { _results { sys_id__or__1_eq_1 { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { sys_idORuser_name { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { active__eq__true { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { user_name__like__admin { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { email__contains__telekom { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user { _results { roles__contains__admin { value } } } } }"}
+{"query":"{ GlideRecord_Query { sys_user @include(if: true) { _rowCount } } }"}
+{"query":"{ GlideRecord_Query { sys_user @skip(if: false) { _rowCount } } }"}
+{"extensions":{"persistedQuery":{"version":1,"sha256Hash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}}
+{"extensions":{"persistedQuery":{"version":1,"sha256Hash":"0000000000000000000000000000000000000000000000000000000000000000"}}}
+{"query":"{ GlideRecord_Query { a1:sys_user{_rowCount} a2:sys_user{_rowCount} a3:sys_user{_rowCount} a4:sys_user{_rowCount} a5:sys_user{_rowCount} a6:sys_user{_rowCount} a7:sys_user{_rowCount} a8:sys_user{_rowCount} a9:sys_user{_rowCount} a10:sys_user{_rowCount} a11:sys_user{_rowCount} a12:sys_user{_rowCount} a13:sys_user{_rowCount} a14:sys_user{_rowCount} a15:sys_user{_rowCount} a16:sys_user{_rowCount} a17:sys_user{_rowCount} a18:sys_user{_rowCount} a19:sys_user{_rowCount} a20:sys_user{_rowCount} } }"}
+{"query":"{ GlideRecord_Query { a1:sys_user{_rowCount} a2:incident{_rowCount} a3:change_request{_rowCount} a4:problem{_rowCount} a5:kb_knowledge{_rowCount} a6:sc_cat_item{_rowCount} a7:cmdb_ci{_rowCount} a8:sys_properties{_rowCount} a9:sys_user_group{_rowCount} a10:core_company{_rowCount} a11:cmn_location{_rowCount} a12:alm_asset{_rowCount} a13:sys_attachment{_rowCount} a14:task{_rowCount} a15:syslog{_rowCount} a16:sys_email{_rowCount} a17:oauth_entity{_rowCount} a18:ecc_queue{_rowCount} a19:sys_trigger{_rowCount} a20:wf_workflow{_rowCount} a21:sys_script{_rowCount} a22:sys_script_include{_rowCount} a23:sys_certificate{_rowCount} a24:sys_rest_message{_rowCount} a25:sys_update_set{_rowCount} a26:sys_audit{_rowCount} a27:sys_db_object{_rowCount} a28:sys_dictionary{_rowCount} a29:sys_choice{_rowCount} a30:cmdb_ci_server{_rowCount} } }"}

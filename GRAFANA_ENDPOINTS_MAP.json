@@ -1,0 +1,384 @@
+{
+  "target": "https://grafana.svc.cps.t-systems.net/",
+  "version": "12.1.0",
+  "commit": "ccd7b6ce7ea6184b8c7eb1de044174147dd9a648",
+  "analysis_date": "2026-03-21",
+
+  "unauthenticated_endpoints": [
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "risk": "CRITICAL",
+      "description": "Prometheus metrics - full infrastructure disclosure",
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "risk": "LOW",
+      "description": "Version and DB status disclosure",
+      "verified": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/signup/options",
+      "risk": "MEDIUM",
+      "description": "Signup config disclosure (autoAssignOrg, verifyEmail)",
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/invite/:code",
+      "risk": "HIGH",
+      "description": "Invite code info leakage (email, name, org)",
+      "verified": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/invite/complete",
+      "risk": "HIGH",
+      "description": "Complete invite without auth"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "risk": "MEDIUM",
+      "description": "Login - no rate limiting"
+    },
+    {
+      "method": "GET",
+      "path": "/login/:name",
+      "risk": "LOW",
+      "description": "OAuth provider enumeration"
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/signup",
+      "risk": "MEDIUM",
+      "description": "User registration"
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/signup/step2",
+      "risk": "MEDIUM",
+      "description": "Registration step 2"
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/password/send-reset-email",
+      "risk": "MEDIUM",
+      "description": "Password reset - user enumeration"
+    },
+    {
+      "method": "POST",
+      "path": "/api/user/password/reset",
+      "risk": "MEDIUM",
+      "description": "Password reset token validation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/snapshots/:key",
+      "risk": "HIGH",
+      "description": "Snapshot data access (when public mode enabled)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/snapshots-delete/:deleteKey",
+      "risk": "HIGH",
+      "description": "Snapshot deletion with deleteKey"
+    },
+    {
+      "method": "GET",
+      "path": "/public/plugins/:pluginId/*",
+      "risk": "LOW",
+      "description": "Plugin static asset serving"
+    },
+    {
+      "method": "GET",
+      "path": "/public-dashboards/:accessToken",
+      "risk": "HIGH",
+      "description": "Public dashboard data access"
+    },
+    {
+      "method": "GET",
+      "path": "/.well-known/change-password",
+      "risk": "INFO",
+      "description": "Password change redirect"
+    }
+  ],
+
+  "ssrf_endpoints": [
+    {
+      "method": "ANY",
+      "path": "/api/datasources/proxy/:id/*",
+      "risk": "CRITICAL",
+      "auth": "datasource query permission",
+      "description": "Datasource proxy - SSRF to internal services"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/datasources/proxy/uid/:uid/*",
+      "risk": "CRITICAL",
+      "auth": "datasource query permission",
+      "description": "Datasource proxy by UID - SSRF"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/plugin-proxy/:pluginId/*",
+      "risk": "CRITICAL",
+      "auth": "plugin access",
+      "description": "Plugin proxy - no IP validation in source"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/datasources/:id/resources/*",
+      "risk": "CRITICAL",
+      "auth": "datasource query permission",
+      "description": "Datasource resource proxy"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/datasources/uid/:uid/resources/*",
+      "risk": "CRITICAL",
+      "auth": "datasource query permission",
+      "description": "Datasource resource proxy by UID"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/gnet/*",
+      "risk": "MEDIUM",
+      "auth": "signed in",
+      "description": "Grafana.net proxy"
+    }
+  ],
+
+  "xss_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/annotations/",
+      "risk": "MEDIUM",
+      "auth": "annotation create permission",
+      "body": {"text": "string (unsanitized)", "tags": ["array", "unsanitized"], "dashboardUID": "string", "panelId": "int", "time": "epoch_ms", "timeEnd": "epoch_ms"},
+      "description": "Stored XSS via annotation text and tags"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/annotations/:annotationId",
+      "risk": "MEDIUM",
+      "auth": "annotation write permission",
+      "body": {"text": "string (unsanitized)", "tags": ["array", "unsanitized"]},
+      "description": "Update annotation - stored XSS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/annotations/graphite",
+      "risk": "MEDIUM",
+      "auth": "annotation create permission",
+      "body": {"what": "string", "tags": "string (comma-separated)", "when": "epoch"},
+      "description": "Graphite annotation - XSS via what field"
+    }
+  ],
+
+  "auth_bypass_endpoints": [
+    {
+      "method": "GET",
+      "path": "/plugins",
+      "risk": "HIGH",
+      "description": "CanAdminPlugins bypassed when AllowAnonymous=true and forceLogin omitted"
+    },
+    {
+      "method": "GET",
+      "path": "/plugins/:id/",
+      "risk": "HIGH",
+      "description": "Same auth bypass as /plugins"
+    }
+  ],
+
+  "data_exposure_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/frontend/settings/",
+      "risk": "HIGH",
+      "auth": "signed in",
+      "description": "Exposes datasource credentials, analytics keys, internal URLs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings",
+      "risk": "HIGH",
+      "auth": "settings read permission",
+      "description": "Full Grafana configuration dump"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/stats",
+      "risk": "MEDIUM",
+      "auth": "server stats read permission",
+      "description": "Server statistics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/snapshots",
+      "risk": "MEDIUM",
+      "auth": "snapshot read permission",
+      "description": "Snapshot metadata enumeration"
+    }
+  ],
+
+  "injection_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/ds/query",
+      "risk": "HIGH",
+      "auth": "datasource query permission",
+      "body": {"queries": [{"datasource": {"uid": "string"}, "rawSql": "string", "format": "string"}]},
+      "description": "Datasource query - SQL injection if raw SQL enabled"
+    },
+    {
+      "method": "POST",
+      "path": "/api/dashboards/db",
+      "risk": "MEDIUM",
+      "auth": "dashboard create/write",
+      "body": {"dashboard": {"title": "string", "panels": [], "templating": {"list": []}}, "folderId": "int", "overwrite": "bool"},
+      "description": "Dashboard save - template injection via variables"
+    }
+  ],
+
+  "redirect_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/short-urls",
+      "risk": "HIGH",
+      "auth": "signed in",
+      "body": {"path": "string (unvalidated)"},
+      "description": "Short URL creation - open redirect"
+    },
+    {
+      "method": "GET",
+      "path": "/goto/:uid",
+      "risk": "HIGH",
+      "auth": "signed in",
+      "description": "Short URL redirect - follows unvalidated path"
+    }
+  ],
+
+  "dos_endpoints": [
+    {
+      "method": "GET",
+      "path": "/render/*",
+      "risk": "HIGH",
+      "auth": "signed in",
+      "params": {"width": "int (unbounded)", "height": "int (unbounded)", "timeout": "int (unbounded)", "scale": "int"},
+      "description": "Server-side rendering - memory exhaustion via large dimensions"
+    }
+  ],
+
+  "alerting_api_endpoints": [
+    {
+      "method": "GET/POST",
+      "path": "/apis/notifications.alerting.grafana.app/v0alpha1/namespaces/:ns/receivers",
+      "risk": "MEDIUM",
+      "description": "Alert receiver CRUD"
+    },
+    {
+      "method": "GET/POST",
+      "path": "/apis/notifications.alerting.grafana.app/v0alpha1/namespaces/:ns/routingtrees",
+      "risk": "MEDIUM",
+      "description": "Routing tree CRUD"
+    },
+    {
+      "method": "GET/POST",
+      "path": "/apis/notifications.alerting.grafana.app/v0alpha1/namespaces/:ns/templategroups",
+      "risk": "HIGH",
+      "description": "Template groups - potential template injection"
+    },
+    {
+      "method": "GET/POST",
+      "path": "/apis/notifications.alerting.grafana.app/v0alpha1/namespaces/:ns/timeintervals",
+      "risk": "LOW",
+      "description": "Time interval CRUD"
+    }
+  ],
+
+  "live_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/live/publish",
+      "risk": "MEDIUM",
+      "auth": "signed in",
+      "description": "Grafana Live publish - message injection"
+    },
+    {
+      "method": "POST",
+      "path": "/api/live/push/:streamId",
+      "risk": "MEDIUM",
+      "auth": "signed in",
+      "description": "Live push gateway"
+    },
+    {
+      "method": "GET",
+      "path": "/api/live/list",
+      "risk": "LOW",
+      "auth": "signed in",
+      "description": "Live channel list"
+    }
+  ],
+
+  "admin_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/admin/encryption/rotate-data-keys",
+      "risk": "HIGH",
+      "auth": "grafana admin",
+      "description": "Rotate encryption keys"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/encryption/reencrypt-secrets",
+      "risk": "HIGH",
+      "auth": "grafana admin",
+      "description": "Re-encrypt all secrets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/provisioning/dashboards/reload",
+      "risk": "MEDIUM",
+      "auth": "provisioning reload",
+      "description": "Reload provisioned dashboards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/provisioning/plugins/reload",
+      "risk": "HIGH",
+      "auth": "provisioning reload",
+      "description": "Reload provisioned plugins"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/provisioning/datasources/reload",
+      "risk": "HIGH",
+      "auth": "provisioning reload",
+      "description": "Reload provisioned datasources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/plugins/:pluginId/install",
+      "risk": "HIGH",
+      "auth": "plugin install",
+      "description": "Install external plugin"
+    }
+  ],
+
+  "configuration_weaknesses": {
+    "disableLoginForm": true,
+    "oauthProvider": "generic_oauth",
+    "publicDashboardsEnabled": true,
+    "awsAssumeRoleEnabled": true,
+    "awsAllowedAuthProviders": ["default", "keys", "credentials"],
+    "verifyEmailEnabled": false,
+    "autoAssignOrg": true,
+    "supportBundlesEnabled": true,
+    "anonymousEnabled": false,
+    "rbacEnabled": true
+  }
+}
